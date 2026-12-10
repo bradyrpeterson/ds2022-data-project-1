@@ -2,6 +2,14 @@
 
 An extract–transform–load pipeline that is reproducible via Docker. It reads the Palmer Penguins CSV, cleans and checks each record, converts body mass from grams to kilograms, and saves the average body mass, flipper length and bill length for each species on each island. Everything runs inside one Docker container. Results are written to a host folder, so they are still there after the container exits.
 
+## Extra credit completed
+
+| Item | Evidence |
+|---|---|
+| **Run metrics** | Every run logs and saves the records read, rejected and written, plus the elapsed time, to `output/run_metrics.json`. See the example log under [Output](#output) and the committed example [`expected_output/run_metrics.json`](expected_output/run_metrics.json). |
+| **Image published to GitHub Container Registry with a version tag** | [`ghcr.io/bradyrpeterson/penguin-etl:v1.0.0`](https://github.com/users/bradyrpeterson/packages/container/package/penguin-etl) is public and runs on Intel/AMD and Apple Silicon. To run it without cloning or building, see [Run the published image](#run-the-published-image-no-clone-or-build-needed). |
+| **Cloud execution on AWS EC2**| The published image was run on an EC2 instance (`t3.micro`, Amazon Linux 2023), and the output was saved to a mounted folder on the instance. See [Cloud run (EC2)](#cloud-run-ec2) for the commands and screenshots. |
+
 ## Architecture
 
 ![Architecture diagram](assets/architecture.png)
@@ -57,6 +65,43 @@ docker run --rm penguin-etl pytest -v
 This prints PASSED or FAILED for each test. The command exits with status `0` if every test passes and `1` if any test fails. The tests need no mounts because their fixtures are built into the image.
 
 > **Linux note:** Docker runs as root by default, so on Linux the files in `output/` will be owned by root. To have them owned by your own user, add `--user "$(id -u):$(id -g)"` to the run command.
+
+### Run the published image (no clone or build needed)
+
+The image is published to GitHub Container Registry as [`ghcr.io/bradyrpeterson/penguin-etl`](https://github.com/users/bradyrpeterson/packages/container/package/penguin-etl). Version `v1.0.0` runs on both Intel/AMD (`linux/amd64`) and Apple Silicon (`linux/arm64`). Run this from any empty folder:
+
+```bash
+docker run --rm -v "$(pwd)/output:/output" -e INPUT_PATH=/app/data/penguins.csv ghcr.io/bradyrpeterson/penguin-etl:v1.0.0
+```
+
+Docker downloads the image on the first run. The sample data is built into the image at `/app/data/penguins.csv`, so only `./output` needs to be mounted. The results appear in `./output/`, as described below. To run the tests from the published image:
+
+```bash
+docker run --rm ghcr.io/bradyrpeterson/penguin-etl:v1.0.0 pytest -v
+```
+
+### Cloud run (EC2)
+
+The published image was run on an AWS EC2 instance (`t3.micro`, Amazon Linux 2023, us-east-1) from the AWS Academy Learner Lab. No code was copied to the instance: it only installed Docker and pulled the image from GHCR.
+
+```bash
+sudo dnf install -y docker
+sudo systemctl start docker
+mkdir penguin-run && cd penguin-run
+sudo docker run --rm -v "$(pwd)/output:/output" -e INPUT_PATH=/app/data/penguins.csv ghcr.io/bradyrpeterson/penguin-etl:v1.0.0
+ec2-metadata -i -t                      # shows this is EC2 instance i-0ff474ef8fd69e364 (t3.micro)
+ls -l output                            # output saved on the instance after the container exited
+cat output/summary_by_species_island.csv
+cat output/run_metrics.json
+```
+
+**1. Docker installed and the image pulled from GHCR**
+
+![EC2: Docker installed and image pulled](assets/ec2_run_1_install_and_pull.png)
+
+**2. Pipeline log, instance ID and saved output.** The summary and metrics match [`expected_output/`](expected_output/).
+
+![EC2: pipeline run and saved output](assets/ec2_run_2_pipeline_output.png)
 
 ### Run without Docker (optional, for development)
 
@@ -134,7 +179,7 @@ INFO Done: read=344 rejected=2 written=342 summary_rows=5 elapsed=0.0243s (metri
 ├── expected_output/        # committed result of running on data/penguins.csv
 ├── output/                 # written by each run (git-ignored)
 ├── tests/                  # test_pipeline.py + fixtures/
-└── assets/                 # architecture.png (diagram embedded above)
+└── assets/                 # architecture.png (diagram) and EC2 run screenshots
 ```
 
 ## Credits
