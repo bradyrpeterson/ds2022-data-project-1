@@ -61,9 +61,9 @@ This prints PASSED or FAILED for each test. The command exits with status `0` if
 ### Run without Docker (optional, for development)
 
 ```bash
-uv sync
-PYTHONPATH=src uv run python -m penguin_etl.pipeline --input data/penguins.csv --output output
-uv run pytest -v
+pip install -r requirements.txt
+PYTHONPATH=src python -m penguin_etl.pipeline --input data/penguins.csv --output output
+PYTHONPATH=src pytest -v
 ```
 
 ## Output
@@ -128,7 +128,7 @@ INFO Done: read=344 rejected=2 written=342 summary_rows=5 elapsed=0.0243s (metri
 
 ```
 ├── Dockerfile, .dockerignore
-├── pyproject.toml, uv.lock, .python-version   # dependencies (pandas; pytest in the dev group)
+├── requirements.txt       # pinned dependencies (pandas, pytest)
 ├── src/penguin_etl/        # extract.py, transform.py, load.py, pipeline.py
 ├── data/penguins.csv       # sample input (full dataset, 344 rows)
 ├── expected_output/        # committed result of running on data/penguins.csv
@@ -140,5 +140,5 @@ INFO Done: read=344 rejected=2 written=342 summary_rows=5 elapsed=0.0243s (metri
 ## Credits
 
 - **Data:** Palmer Penguins dataset by Allison Horst, Alison Hill and Kristen Gorman, collected at Palmer Station, Antarctica (CC0). <https://allisonhorst.github.io/palmerpenguins/>
-- **Code:** Uses pandas, pytest and uv.
+- **Code:** Uses pandas and pytest.
 - **License:** MIT. See [LICENSE](LICENSE).
