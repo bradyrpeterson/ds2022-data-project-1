@@ -1,0 +1,24 @@
+[project]
+name = "penguin-etl"
+version = "1.0.0"
+description = "Containerized ETL pipeline that cleans the Palmer Penguins dataset and summarizes body mass by species and island."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+# The pipeline runs straight from src/ (see PYTHONPATH in the Dockerfile), so the
+# project itself is not built or installed. This avoids downloading a build backend.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

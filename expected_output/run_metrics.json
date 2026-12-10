@@ -1,0 +1,11 @@
+{
+  "input_file": "/data/penguins.csv",
+  "records_read": 344,
+  "records_rejected": 2,
+  "records_written": 342,
+  "summary_rows": 5,
+  "rejection_reasons": {
+    "missing body_mass_g": 2
+  },
+  "elapsed_seconds": 0.0243
+}
